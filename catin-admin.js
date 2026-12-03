@@ -1,6 +1,6 @@
 import {loadWebsiteSettings} from './website-settings.js';
 import {notify} from './admin-notice.js';
-import {API,KEY,BACKEND_READY} from './config.js';import {personFields,personForm,akadForm,collectCatin,readPhoto,esc,staffFields,validateCatin,attachPhotoPreviews} from './catin-core.js';import {biodataHTML,n8HTML,attendanceHTML,printDocument,invitationHTML} from './catin-documents.js';import {createAnnouncementPoster} from './announcement-poster.js';
+import {API,KEY,BACKEND_READY} from './config.js';import {personFields,personForm,akadForm,collectCatin,readPhoto,esc,staffFields,validateCatin,attachPhotoPreviews} from './catin-core.js';import {biodataHTML,n8HTML,attendanceHTML,printDocument,invitationHTML} from './catin-documents.js';import {createAnnouncementPoster} from './announcement-poster.js?v=295d7e-1';
 await loadWebsiteSettings();
 if (!BACKEND_READY) {
   document.getElementById('adminCatinMessage').textContent = 'Panel ini tersedia setelah Supabase Purwadadi dikonfigurasi.';
