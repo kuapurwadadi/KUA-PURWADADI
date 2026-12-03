@@ -16,7 +16,14 @@ let data={pegawai_kua:[],kepala_kua:[]},announcements=[],annStatus='loading',sta
 const main=document.getElementById('main'),dialog=document.getElementById('detailDialog');
 async function api(table,query){if(!BACKEND_READY)throw Error('Supabase belum dikonfigurasi');const c=new AbortController(),timer=setTimeout(()=>c.abort(),14000);try{const r=await fetch(API+'/rest/v1/'+table+'?'+query,{headers:{apikey:KEY},signal:c.signal});if(!r.ok)throw new Error('Data belum tersedia');return await r.json();}finally{clearTimeout(timer)}}
 const standardPath='assets/standar-pelayanan-kua-888-2026.pdf';
-const featuredIds=['nikah','rekomendasi','buku','perubahan','bimwin','keluarga'];
+const quickLinks = [
+  ['#nikah', 'heart', 'Panduan nikah'],
+  ['catin.html', 'document', 'Biodata pengantin'],
+  ['#layanan?q=buku%20nikah', 'book', 'Buku nikah'],
+  ['#layanan?q=bimbingan%20perkawinan', 'people', 'Bimbingan perkawinan'],
+  ['#informasi?section=nikah', 'bell', 'Pengumuman nikah'],
+  ['#layanan', 'grid', 'Semua layanan']
+];
 const categoryName=id=>serviceCategories.find(c=>c.id===id)?.name||'';
 function card(s,i,compact=false){return `<button type="button" class="catalog-card ${compact?'compact':''}" data-service="${s.id}"><span class="catalog-symbol">${icon(s.icon)}</span><span class="catalog-card-body">${compact?'':`<small>${categoryName(s.category)}</small>`}<h3>${s.name}</h3>${compact?'':`<p>${esc(s.desc)}</p>`}<span class="catalog-action">Lihat layanan ${icon('arrow')}</span></span></button>`}
 function filteredServices(){const q=serviceQuery.trim().toLocaleLowerCase('id');return services.filter(s=>(!q||(s.name+' '+s.official+' '+s.desc+' '+categoryName(s.category)+' '+(serviceCategories.find(c=>c.id===s.category)?.official||'')).toLocaleLowerCase('id').includes(q)))}
@@ -39,13 +46,30 @@ function serviceGrid(){return `<div id="serviceGrid">${catalogGroups()}</div>`;}
 const searchMarkup=`<label class="search-box">${icon('search')}<input id="serviceSearch" type="search" placeholder="Cari layanan, misalnya buku nikah…" aria-label="Cari layanan"></label>`;
 const banner=(title,desc,tag='KUA PURWADADI')=>`<section class="page-banner"><div class="container"><div class="breadcrumb"><a href="#beranda">Beranda</a><span>/</span><span>${title}</span></div><span class="eyebrow">${tag}</span><h1>${title}</h1><p>${desc}</p></div></section>`;
 const cta=()=>`<section class="cta"><div class="container"><div class="cta-inner"><div><h2>Masih ada yang ingin ditanyakan?</h2><p>Petugas KUA Purwadadi siap memberikan arahan untuk kebutuhan layanan Anda.</p></div>${external(wa,'Tanya melalui WhatsApp','button gold')}</div></div></section>`;
-function home(){return `<section class="direct-home"><div class="container"><section class="pur-hero">
-<div class="pur-hero-copy"><span class="pur-kicker">KUA Kecamatan Purwadadi · Kabupaten Subang</span>
-<h1>Urus keperluan Anda<br class="pur-break"> di KUA Purwadadi</h1>
-<p>Cari persyaratan nikah, bimbingan keluarga, dan layanan keagamaan lainnya.</p>
-<form class="pur-search" id="homeServiceSearch" action="#layanan" role="search"><label class="pur-sr" for="homeQuery">Cari layanan KUA</label>${icon('search')}<input id="homeQuery" name="q" type="search" placeholder="Contoh: buku nikah" maxlength="120"><button type="submit">Cari layanan</button></form>
-<div class="pur-hero-actions"><a href="#nikah">Panduan nikah</a><a href="layanan-digital.html">Layanan digital</a></div></div>
-<div class="pur-side"><h2>Akses layanan</h2><a href="#nikah">${icon('heart')}<span><strong>Persiapan nikah</strong><small>Persyaratan dan tahapan pendaftaran</small></span></a><a href="#informasi?section=nikah">${icon('bell')}<span><strong>Pengumuman nikah</strong><small>Pengumuman kehendak nikah yang aktif</small></span></a><a href="#kontak">${icon('pin')}<span><strong>Kontak & lokasi</strong><small>Alamat kantor dan jam layanan</small></span></a></div></section><section class="direct-panel"><div class="direct-heading"><div><span class="eyebrow">LAYANAN PUBLIK</span><h2>Layanan yang sering dicari</h2></div><a class="all-services-link" href="#layanan">Lihat Semua Layanan ${icon('right')}</a></div><div class="catalog-grid home-service-grid">${featuredIds.map((id,i)=>card(services.find(s=>s.id===id),i,true)).join('')}</div><a class="mobile-all-services" href="#layanan">Lihat Semua Layanan ${icon('right')}</a></section><section class="home-announcement-panel" aria-labelledby="homeAnnouncementTitle"><div class="home-announcement-heading"><div><span class="eyebrow">INFORMASI MASYARAKAT</span><h2 id="homeAnnouncementTitle">Pengumuman kehendak nikah</h2></div><a class="text-link" href="#informasi?section=nikah">Lihat semua pengumuman ${icon('arrow')}</a></div><div id="homeAnnouncements" class="home-announcement-grid" aria-live="polite">${announcementMarkup(2)}</div></section><nav class="direct-information" aria-label="Informasi cepat"><a href="#nikah"><span class="direct-info-icon">${icon('book')}</span><span><strong>Panduan Nikah</strong><small>Pendaftaran & persiapan dokumen</small></span>${icon('arrow')}</a><a href="#informasi"><span class="direct-info-icon">${icon('bell')}</span><span><strong>Pengumuman Nikah</strong><small>Informasi periode berjalan</small></span>${icon('arrow')}</a><a href="#kontak"><span class="direct-info-icon">${icon('chat')}</span><span><strong>Hubungi Petugas</strong><small>Kontak & lokasi kantor</small></span>${icon('arrow')}</a></nav><section class="home-statistics" aria-labelledby="homeStatsTitle"><div id="homeStatsContent">${homeStatsMarkup()}</div></section></div></section>`}
+function home() {
+  return `<div class="service-home">
+  <section class="service-hero" aria-labelledby="publicTitle">
+    <div class="container service-hero-grid">
+      <section class="service-hero-copy" aria-labelledby="publicTitle">
+        <p class="service-kicker"><span></span>KUA Kecamatan Purwadadi</p>
+        <h1 id="publicTitle">Pengumuman Nikah</h1>
+        <div id="homeAnnouncements" class="home-announcement-grid" aria-live="polite">${announcementMarkup(2)}</div>
+        <a class="service-announcement-link" href="#informasi?section=nikah">Lihat semua pengumuman</a>
+      </section>
+      <kua-gallery aria-label="Galeri kegiatan KUA"></kua-gallery>
+    </div>
+  </section>
+  <section class="service-shortcuts" aria-labelledby="shortcutsTitle">
+    <div class="container">
+      <h2 id="shortcutsTitle">Akses cepat</h2>
+      <div class="service-shortcut-grid">${quickLinks.map(([href, glyph, label]) => `<a href="${href}"><span class="service-shortcut-icon">${icon(glyph)}</span><span>${label}</span></a>`).join('')}</div>
+    </div>
+  </section>
+  <div class="container service-home-content">
+    <section class="home-statistics" aria-labelledby="homeStatsTitle"><div id="homeStatsContent">${homeStatsMarkup()}</div></section>
+  </div>
+  </div>`;
+}
 function announcementMarkup(limit=100){if(annStatus==='loading')return '<div class="loading" role="status">Memuat pengumuman periode berjalan…</div>';if(annStatus==='error')return '<div class="empty"><strong>Pengumuman belum dapat dimuat.</strong>Silakan coba kembali atau hubungi petugas.<br><button class="button outline" data-retry="announcements">Muat ulang</button></div>';if(!announcements.length)return '<div class="empty"><strong>Belum ada pengumuman dalam periode publikasi.</strong>Untuk informasi rencana akad nikah, silakan hubungi petugas KUA.</div>';return announcements.slice(0,limit).map((x,i)=>`<article class="announcement-row"><div class="date-tile"><small>${fmtDate(x.tanggal_akad,{month:'short'}).toUpperCase()}</small><strong>${fmtDate(x.tanggal_akad,{day:'numeric'})}</strong><small>${String(x.tanggal_akad).slice(0,4)}</small></div><div><h3>${esc(x.nama_suami)} <span style="color:#a38e5c">&</span><br>${esc(x.nama_istri)}</h3><p>${fmtDate(x.tanggal_akad,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div><button type="button" data-announcement="${i}" aria-label="Detail pengumuman ${esc(x.nama_suami)} dan ${esc(x.nama_istri)}">${icon('arrow')}</button></article>`).join('')}
 function layanan(){return `<section class="catalog-banner"><div class="container"><div class="breadcrumb"><a href="#beranda">Beranda</a><span>/</span><span>Layanan</span></div><span class="eyebrow">STANDAR PELAYANAN KUA</span><h1>Semua layanan</h1><p>8 fungsi KUA: 6 pelayanan, 1 pengelolaan, dan 1 pelaksanaan · Kepdirjen Bimas Islam Nomor 888 Tahun 2026</p></div></section><section class="catalog-page"><div class="container"><div class="catalog-tools">${searchMarkup}<a class="standard-download" href="${standardPath}" target="_blank" rel="noopener">${icon('document')}Buka standar pelayanan ${icon('arrow')}</a></div><div class="catalog-results" id="catalogResults" role="status">${catalogSummary()}</div>${serviceGrid()}<div class="catalog-footnote">28 standar layanan dikelompokkan pada enam fungsi pelayanan dan satu fungsi pengelolaan. Fungsi kedelapan adalah pelaksanaan ketatausahaan dan kerumahtanggaan KUA. Nama lengkap dan rujukan tersedia pada detail layanan.</div></div></section>`}
 function updateCatalog(){const grid=document.getElementById('serviceGrid');if(grid)grid.innerHTML=catalogGroups();const count=document.getElementById('catalogResults');if(count)count.textContent=catalogSummary()}
@@ -145,13 +169,6 @@ if(backTop){
  });
  updateBackTop();
 }
-
-main.addEventListener('submit', event => {
-  if (event.target.id !== 'homeServiceSearch') return;
-  event.preventDefault();
-  const query = new FormData(event.target);
-  location.hash = '#layanan?q=' + encodeURIComponent(query.get('q').trim());
-});
 
 async function announcementWithPhotos(row) {
   const signed = {};

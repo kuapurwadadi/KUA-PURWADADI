@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Galeri Kegiatan — Admin KUA Purwadadi</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="catin.css">
+  <link rel="stylesheet" href="purwadadi.css">
+  <link rel="stylesheet" href="portal-pelayanan.css">
+</head>
+<body class="catin-page">
+<main class="catin-wrap gallery-admin">
+  <a class="brand" href="admin.html"><img src="assets/logo-kemenag-resmi.png" width="46" height="52" alt="Logo Kementerian Agama"><span><strong>KUA PURWADADI</strong><small>PANEL PETUGAS</small></span></a>
+  <div class="catin-actions"><a class="button outline" href="admin.html">Kembali ke panel admin</a><a class="button outline" href="./">Lihat beranda</a></div>
+  <h1>Galeri Kegiatan</h1>
+  <p id="galleryStatus" role="status" aria-live="polite">Memeriksa akses petugas…</p>
+  <div id="galleryPanel" hidden>
+    <form id="galleryForm" class="catin-card">
+      <h2>Tambah foto kegiatan</h2>
+      <label for="galleryTitle">Judul kegiatan</label>
+      <input id="galleryTitle" name="judul" maxlength="120" required>
+      <label for="galleryFile">Foto JPG, PNG, atau WebP (maksimal 5 MB)</label>
+      <input id="galleryFile" name="foto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <p>Foto yang disimpan langsung tampil di slideshow beranda.</p>
+      <button class="button">Unggah foto</button>
+    </form>
+    <h2>Foto yang dipublikasikan</h2>
+    <div id="galleryList" class="gallery-admin-list"></div>
+  </div>
+</main>
+<script src="assets/supabase-sdk.js"></script>
+<script type="module" src="gallery-admin.js"></script>
+</body>
+</html>
